@@ -73,25 +73,27 @@ try {
     $photoBase64 = null;
     $photoName = null;
     $photoMime = null;
-    if (isset($_FILES['photo']) && $_FILES['photo']['error'] !== UPLOAD_ERR_NO_FILE) {
-        if ($_FILES['photo']['error'] !== UPLOAD_ERR_OK) {
-            respond(422, ['success' => false, 'message' => 'The photo upload failed. Please try again.']);
-        }
-        if ((int)$_FILES['photo']['size'] > 5 * 1024 * 1024) {
+    $encodedPhoto = trim((string)($_POST['photo_base64'] ?? ''));
+
+    if ($encodedPhoto !== '') {
+        if (strlen($encodedPhoto) > 7 * 1024 * 1024) {
             respond(422, ['success' => false, 'message' => 'The photo must not exceed 5 MB.']);
         }
+
+        $photoBytes = base64_decode($encodedPhoto, true);
+        if ($photoBytes === false || strlen($photoBytes) > 5 * 1024 * 1024) {
+            respond(422, ['success' => false, 'message' => 'The photo data is invalid or exceeds 5 MB.']);
+        }
+
         $finfo = new finfo(FILEINFO_MIME_TYPE);
-        $photoMime = $finfo->file($_FILES['photo']['tmp_name']);
+        $photoMime = $finfo->buffer($photoBytes);
         $allowedMimes = ['image/jpeg', 'image/png', 'image/webp'];
         if (!in_array($photoMime, $allowedMimes, true)) {
             respond(422, ['success' => false, 'message' => 'Upload a JPEG, PNG, or WEBP image.']);
         }
-        $photoBytes = file_get_contents($_FILES['photo']['tmp_name']);
-        if ($photoBytes === false) {
-            respond(422, ['success' => false, 'message' => 'The selected photo could not be read.']);
-        }
+
         $photoBase64 = base64_encode($photoBytes);
-        $photoName = basename((string)($_FILES['photo']['name'] ?? 'incident-photo'));
+        $photoName = basename((string)($_POST['photo_filename'] ?? 'incident-photo'));
     }
 
     $pdo = getDatabaseConnection();
