@@ -7,6 +7,9 @@ RUN apt-get update \
    && a2enmod rewrite \
    && rm -rf /var/lib/apt/lists/*
 
+# PHP upload limits: accept the website's optional photos up to 5 MB.
+RUN printf '%s\n' 'upload_max_filesize=6M' 'post_max_size=8M' 'memory_limit=128M' 'max_execution_time=60' > /usr/local/etc/php/conf.d/mdrrmo-upload.ini
+
 # Apache document root
 ENV APACHE_DOCUMENT_ROOT=/var/www/html
 
