@@ -106,7 +106,7 @@ try {
            latitude,
            longitude,
            gps_accuracy,
-           (photo_data IS NOT NULL) AS has_photo,
+           CASE WHEN photo_data IS NOT NULL THEN 1 ELSE 0 END AS has_photo,
            photo_filename,
            status,
            reported_at
