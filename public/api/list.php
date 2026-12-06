@@ -106,6 +106,8 @@ try {
            latitude,
            longitude,
            gps_accuracy,
+           (photo_data IS NOT NULL) AS has_photo,
+           photo_filename,
            status,
            reported_at
        FROM public.emergency_incidents
