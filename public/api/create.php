@@ -98,14 +98,8 @@ try {
 
     $pdo = getDatabaseConnection();
 
-    // Store optional evidence in PostgreSQL so it survives Render container restarts.
-    $pdo->exec("
-        ALTER TABLE public.emergency_incidents
-        ADD COLUMN IF NOT EXISTS photo_data BYTEA,
-        ADD COLUMN IF NOT EXISTS photo_filename TEXT,
-        ADD COLUMN IF NOT EXISTS photo_mime_type VARCHAR(100)
-    ");
-
+    // Photo columns are provisioned in the database schema; avoid running ALTER TABLE
+    // on every report submission because DDL can lock the incidents table.
     $pdo->beginTransaction();
     $sql = "
         INSERT INTO public.emergency_incidents (
